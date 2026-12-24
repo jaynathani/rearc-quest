@@ -1,0 +1,12 @@
+services:
+  quest:
+    build: .
+    platform: linux/amd64
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      - SECRET_WORD:${SECRET_WORD:-placeholder}
+    ports:
+      - "127.0.0.1:3000:3000"
