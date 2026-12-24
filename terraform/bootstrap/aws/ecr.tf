@@ -1,5 +1,5 @@
 resource "aws_ecr_repository" "quest" {
-  name                 = "name"
+  name                 = "quest"
   image_tag_mutability = "IMMUTABLE"
 
   force_delete = true
