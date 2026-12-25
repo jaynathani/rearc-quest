@@ -17,7 +17,7 @@ resource "aws_vpc_security_group_ingress_rule" "tasks_from_alb" {
   ip_protocol                  = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "task_to_endpoints" {
+resource "aws_vpc_security_group_egress_rule" "tasks_to_endpoints" {
   security_group_id            = aws_security_group.tasks.id
   description                  = "ECR and Cloudwatch Logs endpoints"
   referenced_security_group_id = aws_security_group.endpoints.id
@@ -133,7 +133,7 @@ resource "aws_ecs_service" "quest" {
   depends_on = [
     aws_lb_listener.http,
     aws_iam_role_policy_attachment.execution,
-    aws_vpc_security_group_egress_rule.task_to_endpoints,
+    aws_vpc_security_group_egress_rule.tasks_to_endpoints,
     aws_vpc_security_group_egress_rule.tasks_to_s3,
   ]
 }
