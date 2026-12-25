@@ -8,7 +8,16 @@ resource "aws_security_group" "tasks" {
   vpc_id      = aws_vpc.main.id
 }
 
-resource "aws_vpc_security_group_egress_rule" "task_to_endpoints" {
+resource "aws_vpc_security_group_ingress_rule" "tasks_from_alb" {
+  security_group_id            = aws_security_group.tasks.id
+  description                  = "App port from the load balancer only"
+  referenced_security_group_id = aws_security_group.alb.id
+  from_port                    = 3000
+  to_port                      = 3000
+  ip_protocol                  = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "tasks_to_endpoints" {
   security_group_id            = aws_security_group.tasks.id
   description                  = "ECR and Cloudwatch Logs endpoints"
   referenced_security_group_id = aws_security_group.endpoints.id
@@ -94,4 +103,37 @@ resource "aws_ecs_task_definition" "quest" {
       }
     }
   }])
+}
+
+resource "aws_ecs_service" "quest" {
+  name                  = "quest"
+  cluster               = aws_ecs_cluster.main.id
+  task_definition       = aws_ecs_task_definition.quest.arn
+  desired_count         = 2
+  launch_type           = "FARGATE"
+  wait_for_steady_state = true
+
+  network_configuration {
+    subnets          = aws_subnet.private[*].id
+    security_groups  = [aws_security_group.tasks.id]
+    assign_public_ip = false
+  }
+
+  load_balancer {
+    target_group_arn = aws_lb_target_group.quest.arn
+    container_name   = "quest"
+    container_port   = 3000
+  }
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  depends_on = [
+    aws_lb_listener.http,
+    aws_iam_role_policy_attachment.execution,
+    aws_vpc_security_group_egress_rule.tasks_to_endpoints,
+    aws_vpc_security_group_egress_rule.tasks_to_s3,
+  ]
 }
