@@ -32,3 +32,8 @@ variable "secret_word" {
   type        = string
   default     = ""
 }
+
+variable "certificate_arn" {
+  description = "ACM certificate for HTTPS, created by running the script create-self-signed-certificate.sh"
+  type        = string
+}
