@@ -1,3 +1,3 @@
 output "app_url" {
-  value = "http://${aws_lb.main.dns_name}"
+  value = "https://${aws_lb.main.dns_name}"
 }
