@@ -6,11 +6,11 @@ Rearc's quest app (version **1.3.0**), running in a locked-down container on AWS
 
 | Check | Path | Result |
 |---|---|---|
-| Public cloud and index page | `/` | [Pass](docs/screenshots/aws/index.png) |
-| Container | `/docker` | [Pass](docs/screenshots/aws/docker.png) |
-| Secret word | `/secret_word` | [Pass](docs/screenshots/aws/secret_word.png) |
-| Load balancer | `/loadbalanced` | [Pass](docs/screenshots/aws/loadbalanced.png) |
-| TLS | `/tls` | [Pass](docs/screenshots/aws/tls.png) |
+| Public cloud and index page | `/` | [Pass](screenshots/aws/01-aws-index.png) |
+| Container | `/docker` | [Pass](screenshots/aws/04-aws-containerization.png) |
+| Secret word | `/secret_word` | [Pass](screenshots/aws/02-aws-secret-word.png) |
+| Load balancer | `/loadbalanced` | [Pass](screenshots/aws/03-aws-loadbalanced.png) |
+| TLS | `/tls` | [Pass](screenshots/aws/05-aws-tls.png) |
 
 ## Key decisions
 
