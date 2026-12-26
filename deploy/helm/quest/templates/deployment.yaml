@@ -47,8 +47,9 @@ spec:
             drop: ["ALL"]
         readinessProbe:
           httpGet:
-            path: /
+            path: /docker
             port: http
+          timeoutSeconds: 5
         livenessProbe:
           tcpSocket:
             port: http
