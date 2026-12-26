@@ -4,6 +4,7 @@ resource "google_project_service" "enabled" {
     "billingbudgets.googleapis.com",
     "compute.googleapis.com",
     "container.googleapis.com",
+    "iam.googleapis.com",
   ])
 
   service            = each.key
