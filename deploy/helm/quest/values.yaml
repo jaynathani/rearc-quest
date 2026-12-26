@@ -1,0 +1,14 @@
+replicas: 2
+
+image:
+  repository: ""
+  tag: "1.1.0"
+
+secretWord: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
