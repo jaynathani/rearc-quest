@@ -1,0 +1,27 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: {{ .Release.Name }}
+    annotations:
+        kubernetes.io/ingress.class: gce
+        kubernetes.io/ingress.global-static-ip-name: {{ .Values.ingress.staticIpName }}
+        ingress.gcp.kubernetes.io/pre-shared-cert: {{ .Values.ingress.certificateName }}
+        networking.gke.io/v1beta1.FrontendConfig: {{ .Release.Name }}
+spec:
+    defaultBackend:
+        service:
+            name: {{ .Release.Name }}
+            port:
+                name: http
+
+---
+# Redirect HTTP to HTTPS
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+    name: {{ .Release.Name }}
+spec:
+    redirectToHttps:
+        enabled: true
+{{- end }}

@@ -4,7 +4,7 @@ image:
   repository: ""
   tag: "1.1.0"
 
-secretWord: ""
+secretWord: "QUIET"
 
 resources:
   requests:
@@ -12,3 +12,9 @@ resources:
     memory: 128Mi
   limits:
     memory: 256Mi
+
+# Google Cloud load balancer. Off by default so the chart also suns on local kind cluster
+ingress:
+  enabled: false
+  staticIpName: quest-ingress
+  certificateName: quest
