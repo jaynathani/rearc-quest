@@ -71,3 +71,10 @@ terraform/bootstrap/gcp/   State bucket, registry, budget, APIs
 terraform/envs/aws/        Network, load balancer, Fargate
 terraform/envs/gcp/        Network and GKE cluster
 ```
+
+## How I worked
+
+Every change went through a pull request. Titles start with a ticket number,
+such as `QUEST-12`, the way I would link work to Jira on a team. There is no
+real board behind them; I used the format to keep each change small and
+traceable. The full list is in [docs/pull-requests.md](docs/pull-requests.md).
