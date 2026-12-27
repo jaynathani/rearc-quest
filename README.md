@@ -57,6 +57,7 @@ GKE applies the same restrictions: non-root user, read-only filesystem, all capa
 4. **Monitoring.** There are no alarms or load balancer access logs yet. I would start with alerts on failed requests and unhealthy tasks. Monitoring the system is as important as monitoring the application, so getting CPU, Memory, Disk, Inode utlization metrics on a dashboard would be helpful. 
 5. **Scaling and protection.** The task count is fixed at two. A customer deployment would need autoscaling and a web application firewall.
 6. **Terraform modules.** I kept one flat stack because nothing is reused yet. With a second environment, I would extract the network and service into modules using `moved` blocks, so nothing is recreated.
+7. **Helm by hand.** The releases currently run from my laptop. I would rather have it be deployed using ArgoCD that would keep track of changes in Git.
 
 ## Repository layout
 
