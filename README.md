@@ -6,7 +6,7 @@ Rearc's quest app (version **1.3.0**), running in locked-down containers on two 
 |---|---|---|
 | Runs on | ECS Fargate | GKE Autopilot, with Helm |
 | Live app | https://quest-466559309.us-east-2.elb.amazonaws.com/ | https://136.82.203.151/ |
-| Screenshots | [AWS](docs/screenshots/aws) | [GCP](docs/screenshots/gcp) |
+| Screenshots | [AWS](screenshots/aws) | [GCP](screenshots/gcp) |
 
 They use self-signed certificates, so your browser will show a warning.
 
