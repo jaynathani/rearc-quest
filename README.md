@@ -1,22 +1,32 @@
 # A quest in the clouds
 
-Rearc's quest app (version **1.3.0**), running in a locked-down container on AWS. Everything is built with Terraform except the TLS certificate, which is created and uploaded to AWS Certificate Manager.
+Rearc's quest app (version **1.3.0**), running in locked-down containers on two clouds:
+
+| | AWS | GCP |
+|---|---|---|
+| Runs on | ECS Fargate | GKE Autopilot, with Helm |
+| Live app | https://quest-466559309.us-east-2.elb.amazonaws.com/ | https://136.82.203.151/ |
+| Screenshots | [AWS](docs/screenshots/aws) | [GCP](docs/screenshots/gcp) |
+
+They use self-signed certificates, so your browser will show a warning.
 
 ## Results
 
-| Check | Path | Result |
-|---|---|---|
-| Public cloud and index page | `/` | [Pass](screenshots/aws/01-aws-index.png) |
-| Container | `/docker` | [Pass](screenshots/aws/04-aws-containerization.png) |
-| Secret word | `/secret_word` | [Pass](screenshots/aws/02-aws-secret-word.png) |
-| Load balancer | `/loadbalanced` | [Pass](screenshots/aws/03-aws-loadbalanced.png) |
-| TLS | `/tls` | [Pass](screenshots/aws/05-aws-tls.png) |
+| Check | Path | AWS | GCP |
+|---|---|---|---|
+| Public cloud and index page | `/` | Pass | Pass |
+| Container | `/docker` | Pass | Pass |
+| Secret word | `/secret_word` | Pass | Pass |
+| Load balancer | `/loadbalanced` | Pass | Pass |
+| TLS | `/tls` | Pass | Pass |
 
 ## Key decisions
 
-### Why Fargate
+### Why Fargate on AWS and GKE on GCP
 
-This is one small, stateless container, so there is no reason to run a cluster. Kubernetes brings upgrades, add-ons and node management that cost nearly the same for 1 service as for 50. I would move to EKS once several teams were deploying independently, or needed canary releases, operators or other Kubernetes tooling. The image is portable, so only the deployment layer would change.
+**Fargate is my recommendation for this app.** It is one small, stateless container, so there is no reason to run a cluster. Kubernetes brings upgrades, add-ons and node management that cost nearly the same for 1 service as for 50. On GCP, the equivalent choice would be Cloud Run.
+
+**I used GKE on purpose, as a demonstration.** It runs the same image on Kubernetes, to show what the move would look like if this grew into many services. I would make that move once several teams were deploying independently, or needed canary releases, operators or other Kubernetes tooling.
 
 ### Why VPC endpoints instead of a NAT gateway
 
@@ -36,6 +46,8 @@ ECR scans every image when it is pushed. The first scan, on the Debian-based Nod
 
 Terraform also refuses to run in any AWS account other than the one in `terraform.tfvars`.
 
+GKE applies the same restrictions: non-root user, read-only filesystem, all capabilities dropped and no service account token in the pods. The nodes have no public addresses, and their service account can only read images from this project's registry.
+
 
 ## Given more time, I would improve...
 
@@ -45,12 +57,17 @@ Terraform also refuses to run in any AWS account other than the one in `terrafor
 4. **Monitoring.** There are no alarms or load balancer access logs yet. I would start with alerts on failed requests and unhealthy tasks. Monitoring the system is as important as monitoring the application, so getting CPU, Memory, Disk, Inode utlization metrics on a dashboard would be helpful. 
 5. **Scaling and protection.** The task count is fixed at two. A customer deployment would need autoscaling and a web application firewall.
 6. **Terraform modules.** I kept one flat stack because nothing is reused yet. With a second environment, I would extract the network and service into modules using `moved` blocks, so nothing is recreated.
+7. **Helm by hand.** The releases currently run from my laptop. I would rather have it be deployed using ArgoCD that would keep track of changes in Git.
 
 ## Repository layout
 
 ```
 app/                       Quest app and Dockerfile
+screenshots/               Contains screenshots for deployments on AWS and GCP
 scripts/                   Image push and certificate scripts
+deploy/helm/quest/         Helm chart
 terraform/bootstrap/aws/   State bucket, registry, budget alerts
+terraform/bootstrap/gcp/   State bucket, registry, budget, APIs
 terraform/envs/aws/        Network, load balancer, Fargate
+terraform/envs/gcp/        Network and GKE cluster
 ```
